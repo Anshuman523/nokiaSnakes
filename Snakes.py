@@ -42,7 +42,7 @@ def plot_snake(gameWindow, color, snk_list, snake_size):
 def welcome():
     exit_game = False
     while not exit_game:
-        gameWindow.fill((233,210,229))
+        gameWindow.fill((200,210,229))
         text_screen("Welcome to Snakes", black, 260, 210)
         text_screen("Press Space Bar To Play", black, 232, 250)
         text_screen("Press Esc To Quit", black, 260, 290)
@@ -51,9 +51,11 @@ def welcome():
                 exit_game = True
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    #pygame.mixer.music.load('back.mp3')
-                    #pygame.mixer.music.play()
+                    pygame.mixer.music.load('back.mp3')
+                    pygame.mixer.music.play()
                     gameloop()
+                elif event.key == pygame.K_ESCAPE:
+                    exit_game = True
 
         pygame.display.update()
         clock.tick(60)
@@ -70,6 +72,7 @@ def gameloop():
     velocity_y = 0
     snk_list = []
     snk_length = 1
+
     # Check if hiscore file exists
     if not os.path.exists("hiscore.txt"):
         with open("hiscore.txt", "w") as f:
@@ -81,7 +84,7 @@ def gameloop():
     food_x = random.randint(20, int(screen_width / 2))
     food_y = random.randint(20, int(screen_height / 2))
     score = 0
-    init_velocity = 5
+    init_velocity = 2
     snake_size = 30
     fps = 60
     while not exit_game:
@@ -90,10 +93,15 @@ def gameloop():
                 f.write(str(hiscore))
             gameWindow.fill(white)
             text_screen("Game Over! Press Enter To Continue", red, 100, 250)
+            text_screen("Press Esc To Exit", red, 300, 290)
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     exit_game = True
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        exit_game = True
 
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_RETURN:
@@ -106,19 +114,19 @@ def gameloop():
                     exit_game = True
 
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_RIGHT:
+                    if event.key == pygame.K_RIGHT and velocity_x == 0:
                         velocity_x = init_velocity
                         velocity_y = 0
 
-                    if event.key == pygame.K_LEFT:
+                    if event.key == pygame.K_LEFT and velocity_x == 0:
                         velocity_x = - init_velocity
                         velocity_y = 0
 
-                    if event.key == pygame.K_UP:
+                    if event.key == pygame.K_UP and velocity_y == 0:
                         velocity_y = - init_velocity
                         velocity_x = 0
 
-                    if event.key == pygame.K_DOWN:
+                    if event.key == pygame.K_DOWN and velocity_y == 0:
                         velocity_y = init_velocity
                         velocity_x = 0
 
@@ -128,7 +136,7 @@ def gameloop():
             snake_x = snake_x + velocity_x
             snake_y = snake_y + velocity_y
 
-            if abs(snake_x - food_x)<6 and abs(snake_y - food_y)<6:
+            if abs(snake_x - food_x)<18 and abs(snake_y - food_y)<18:
                 score +=10
                 food_x = random.randint(20, int(screen_width / 2))
                 food_y = random.randint(20, int(screen_height / 2))
@@ -136,10 +144,12 @@ def gameloop():
                 if score>int(hiscore):
                     hiscore = score
 
+
+
             gameWindow.fill(white)
             gameWindow.blit(bgimg, (0, 0))
             text_screen("Score: " + str(score) + "  Hiscore: "+str(hiscore), red, 5, 5)
-            pygame.draw.rect(gameWindow, red, [food_x, food_y, snake_size, snake_size])
+            pygame.draw.rect(gameWindow, red, [food_x, food_y, snake_size-10, snake_size-10])
 
 
             head = []
@@ -152,13 +162,13 @@ def gameloop():
 
             if head in snk_list[:-1]:
                 game_over = True
-                #pygame.mixer.music.load('gameover.mp3')
-                #pygame.mixer.music.play()
+                pygame.mixer.music.load('gameover.mp3')
+                pygame.mixer.music.play()
 
             if snake_x<0 or snake_x>screen_width or snake_y<0 or snake_y>screen_height:
                 game_over = True
-                #pygame.mixer.music.load('gameover.mp3')
-                #pygame.mixer.music.play()
+                pygame.mixer.music.load('gameover.mp3')
+                pygame.mixer.music.play()
             plot_snake(gameWindow, black, snk_list, snake_size)
         pygame.display.update()
         clock.tick(fps)
